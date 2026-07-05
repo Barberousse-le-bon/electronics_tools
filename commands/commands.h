@@ -2,11 +2,11 @@
 
 #include <stdint.h>
 
-#define MAX_ARGS 4
+#define MAX_ARGS 5
 #define MAX_CMD_LEN 16
 #define LED_PIN 15
 
-typedef void (*cmd_func_t)(int argc, char **argv, uint8_t cmd_index);
+typedef void (*cmd_func_t)(int argc, char **argv);
 
 typedef struct {
     const char *name;          // name
@@ -15,12 +15,15 @@ typedef struct {
 } command_t;
 
 
+
 int parse_args(char *line, char **argv);
+void trim(char *s);
+uint8_t parse_int(const char *str, int *out);
 void execute_command(char *line);
 
-void cmd_help(int argc, char **argv, uint8_t cmd_index);
-void cmd_led(int argc, char **argv, uint8_t cmd_index);
-void cmd_gpio(int argc, char **argv, uint8_t cmd_index);
+void cmd_help(int argc, char **argv);
+void cmd_led(int argc, char **argv);
+void cmd_gpio(int argc, char **argv);
 
 
 

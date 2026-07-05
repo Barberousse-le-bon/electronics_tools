@@ -41,20 +41,46 @@ int parse_args(char *line, char **argv)
     return argc;
 }
 
+void trim(char *s)
+{
+    for (int i = 0; s[i]; i++)
+    {
+        if (s[i] == '\r' || s[i] == '\n')
+        {
+            s[i] = '\0';
+            break;
+        }
+    }
+}
+
+uint8_t parse_int(const char *str, int *out)
+{
+    char *end;
+
+    long val = strtol(str, &end, 10);
+
+    if (*end != '\0') {
+        return 0; // caractères invalides
+    }
+    *out = (int)val;
+    return 1;
+}
 
 void execute_command(char *line)
 {
+    trim(line);
     char *argv[MAX_ARGS];
     int argc = parse_args(line, argv);
 
-    if (argc == 0)
+    if (argc == 0 || argc >= MAX_ARGS-1)
         return;
 
     for (int i = 0; i < NB_COMMANDS; i++)
     {
         if (strcmp(argv[0], commands[i].name) == 0)
         {
-            commands[i].function(argc, argv, i);
+            commands[i].function(argc, argv);
+            
             return;
         }
     }
@@ -63,7 +89,7 @@ void execute_command(char *line)
 }
 
 
-void cmd_help(int argc, char **argv, uint8_t cmd_index)
+void cmd_help(int argc, char **argv)
 {
     printf("Commandes disponibles:\r\n");
 
@@ -78,43 +104,61 @@ void cmd_help(int argc, char **argv, uint8_t cmd_index)
 
 
 
-void cmd_led(int argc, char **argv, uint8_t cmd_index)
+void cmd_led(int argc, char **argv)
 {
     if (argc < 2)
     {
-        printf("Usage : %s\r\n",commands[cmd_index].description);
+        printf("Usage : led <on/off/toggle>\r\n");
         return;
     }
 
     if (strcmp(argv[1], "on") == 0)
+    {
         gpio_put(LED_PIN, 1);
-
+    }
     else if (strcmp(argv[1], "off") == 0)
+    {
         gpio_put(LED_PIN, 0);
-
+    }
     else if (strcmp(argv[1], "toggle") == 0)
+    {
         gpio_xor_mask(1u << LED_PIN);
-
+    }
     else
-        printf("Argument invalide\r\n");
+    {
+        printf("Usage : led <on/off/toggle>\r\n");
+    }
 }
 
 
-void cmd_gpio(int argc, char **argv, uint8_t cmd_index)
-{
+void cmd_gpio(int argc, char **argv)
+{   
     if (argc < 3)
     {
-        printf("Usage : %s\r\n",commands[cmd_index].description);
+        printf("Usage : gpio <pin> <on/off>\r\n");
         return;
     }
 
-    int pin = atoi(argv[1]);
-
+    int pin;
+    
+    if (parse_int(argv[1], &pin) == 0)
+    {
+        printf("Erreur: pin invalide\r\n");
+        return;
+    }
     gpio_init(pin);
     gpio_set_dir(pin, GPIO_OUT);
 
     if (strcmp(argv[2], "on") == 0)
+    {
         gpio_put(pin, 1);
+    }
     else if (strcmp(argv[2], "off") == 0)
+    {
         gpio_put(pin, 0);
+    }
+    else
+    {
+        printf("Usage: gpio <pin> <on/off>\r\n");
+    }
 }
