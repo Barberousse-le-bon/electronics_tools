@@ -1,64 +1,52 @@
-# Generated Cmake Pico project file
 
 cmake_minimum_required(VERSION 3.13)
 
+# Configuration du langage
 set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Initialise pico_sdk from installed location
-# (note this can come from environment, CMake cache etc)
-
-# == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
-if(WIN32)
-    set(USERHOME $ENV{USERPROFILE})
-else()
-    set(USERHOME $ENV{HOME})
-endif()
-set(sdkVersion 2.3.0)
-set(toolchainVersion 15_2_Rel1)
-set(picotoolVersion 2.3.0)
-set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
-if (EXISTS ${picoVscode})
-    include(${picoVscode})
-endif()
-# ====================================================================================
+# Configuration Raspberry Pi Pico
 set(PICO_BOARD pico_w CACHE STRING "Board type")
 
-# Pull in Raspberry Pi Pico SDK (must be before project)
+# Import du Pico SDK (avant project())
 include(pico_sdk_import.cmake)
 
-project(cli_interface C CXX ASM)
+project(electronics_tool C CXX ASM)
 
-# Initialise the Raspberry Pi Pico SDK
+# Initialisation du SDK
 pico_sdk_init()
 
-# Add executable. Default name is the project name, version 0.1
-
-add_executable(cli_interface 
-cli_interface.c 
-commands/commands.c)
-
-pico_set_program_name(cli_interface "cli_interface")
-pico_set_program_version(cli_interface "0.1")
-
-# Modify the below lines to enable/disable output over UART/USB
-pico_enable_stdio_uart(cli_interface 0)
-pico_enable_stdio_usb(cli_interface 1)
-
-# Add the standard library to the build
-target_link_libraries(cli_interface
-        pico_stdlib)
-
-# Add the standard include files to the build
-target_include_directories(cli_interface PRIVATE
-        ${CMAKE_CURRENT_LIST_DIR}
+# Exécutable principal
+add_executable(electronics_tool
+    main.c
 )
 
-# Add any user requested libraries
-target_link_libraries(cli_interface 
-        
-        )
+target_compile_options(electronics_tool PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
+    -Wconversion
+    -Wshadow
+)
 
-pico_add_extra_outputs(cli_interface)
+# Nom et version du programme
+pico_set_program_name(electronics_tool "electronics_tool")
+pico_set_program_version(electronics_tool "0.1")
 
+# Configuration des sorties série
+pico_enable_stdio_uart(electronics_tool 0)
+pico_enable_stdio_usb(electronics_tool 1)
+
+# Bibliothèques nécessaires
+target_link_libraries(electronics_tool
+    pico_stdlib
+)
+
+# Répertoires contenant les headers
+target_include_directories(electronics_tool PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}
+)
+
+# Génération des fichiers UF2, HEX, etc.
+pico_add_extra_outputs(electronics_tool)

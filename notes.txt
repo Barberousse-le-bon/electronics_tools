@@ -1,0 +1,10 @@
+
+old
+    mkdir build
+    cd build
+    cmake ..
+    make -j4
+
+new 
+    cmake -S . -B build
+    cmake --build build -j4
