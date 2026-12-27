@@ -20,6 +20,7 @@ pico_sdk_init()
 # Exécutable principal
 add_executable(electronics_tool
     main.c
+    app/app.c
 )
 
 target_compile_options(electronics_tool PRIVATE
