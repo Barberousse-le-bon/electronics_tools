@@ -5,9 +5,11 @@
 
 int main(void)
 {
-
+    stdio_init_all();
     gpio_init(15);
+    gpio_init(20);
     gpio_set_dir(15, GPIO_OUT);
+    gpio_set_dir(20, GPIO_IN);
 
 
     while(1){
@@ -15,6 +17,8 @@ int main(void)
         sleep_ms(500);
         gpio_put(15, 0);
         sleep_ms(500);
+        printf("val %d\r\n", gpio_get(20));
     }
+   
  
 }
